@@ -1,0 +1,21 @@
+{
+  "_captured_at": "2026-12-15T08:41:57.960855Z",
+  "_captured_run_id": "r_54cfd505125648a8bd77ace71ef8ae7f",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: PROCEDURE CONTENTS used",
+    "NOTE: PROCEDURE TABULATE used",
+    "NOTE: PROCEDURE REPORT used"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": [
+      "Variable seqn already exists on file WORK.TOT_SUMMARY."
+    ]
+  }
+}

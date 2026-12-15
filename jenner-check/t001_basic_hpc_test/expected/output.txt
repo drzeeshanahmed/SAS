@@ -1,0 +1,55 @@
+                                                   The Jenner System              08:41 Tuesday, December 15, 2026     1
+
+                                                 The CONTENTS Procedure
+
+                         Data Set Name        WORK.TEST              Observations          30
+                         Member Type          DATA                   Variables             23
+                         Engine               PARQUET                Indexes               0
+                         Created              12/15/2026 08:41:48    Observation Length    184
+                         Last Modified        12/15/2026 08:41:48    Deleted Observations  0
+                         Protection                                  Compressed            NO
+                         Data Set Type                               Sorted                NO
+                         Label
+                         Encoding             utf-8  Unicode (UTF-8)
+
+
+                                           Engine/Host Dependent Information
+
+Data Set Page Size  16384
+Max Obs per Page    88
+Filename            /tmp/work/r_54cfd505125648a8bd77ace71ef8ae7f/work/0e711061-861b-4cc3-98a7-e156caa6c734/test.parquet
+Release Created     1.5.141
+Host Created        LINUX
+Inode Number        3704741
+Access Permission   rw-r--r--
+File Size (bytes)   13683
+
+
+                                      Alphabetic List of Variables and Attributes
+
+                                            #    Variable        Type    Len
+
+                                            3    age             Num       8
+                                           14    cancer          Num       8
+                                           15    cholesterol     Num       8
+                                           16    colon           Num       8
+                                           17    cvd             Num       8
+                                            6    dbp             Num       8
+                                           10    death           Num       8
+                                           11    dentalhealth    Num       8
+                                           18    diabetes        Num       8
+                                            7    dmaethnr        Num       8
+                                            8    dmaracer        Num       8
+                                            9    dmarethn        Num       8
+                                           23    dmpmetro        Num       8
+                                            4    education       Num       8
+                                           20    health          Num       8
+                                           12    hipfract        Num       8
+                                           19    hypertension    Num       8
+                                           13    marital         Num       8
+                                            5    sbp             Num       8
+                                            1    seqn            Num       8
+                                            2    sex             Num       8
+                                           22    smoking         Num       8
+                                           21    stroke          Num       8
+

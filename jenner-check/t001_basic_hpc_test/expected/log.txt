@@ -1,0 +1,217 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* mock stand-in for lib.nhanes3 (same column names), so the script below runs as written */
+4          libname lib ".";
+NOTE: Libref LIB was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_54cfd505125648a8bd77ace71ef8ae7f
+5          data lib.nhanes3;
+6           input seqn sex age education sbp dbp dmaethnr dmaracer dmarethn death dentalhealth hipfract marital cancer cholesterol colon cvd diabetes hypertension health stroke smoking dmpmetro;
+7           datalines;
+38         ;
+39         run;
+
+NOTE: The data set LIB.NHANES3 has 30 observations and 23 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+40         /********************************************************************************************
+41         Project: High Performance Computing- Testing
+42         Program: Running some basic functions
+43         Run twice
+44         Dataset: nhanes3 (smaller), nh(big data)
+45         Analyst: Charu Verma
+46         Date: 01.15.2021*/
+47
+48         data test;
+49         set lib.nhanes3;
+50         run;
+
+NOTE: There were 30 observations read from the data set LIB.NHANES3.
+NOTE: The data set WORK.TEST has 30 observations and 23 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+51         proc contents data=test;
+52         run;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+53         options number pageno=1 ls=79 ps=59 ;
+NOTE: Option LS changed to 79.
+NOTE: Option PS changed to 59.
+54         options formchar = "|----|+|---+=|-/\<>*";
+NOTE: Option FORMCHAR changed to |----|+|---+=|-/\<>*.
+55         proc printto new print='./01152020_(HPC)_BasicSAS_test.txt';
+56         run;
+NOTE: PROCEDURE PRINTTO used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+57         /*Descriptive statistics*/
+58         title 'Descriptive statistics';
+59         proc means data = test;
+60          var _numeric_;
+61         run;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+62         proc anova data=test;
+63          class sex;
+64          model age education sbp dbp  = sex;
+65         run;
+66         proc freq data=test;
+NOTE: PROCEDURE ANOVA used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+67          tables sex  dmaethnr dmaracer dmarethn dmpmetro death dentalhealth hipfract marital
+68          cancer cholesterol colon cvd diabetes hypertension health stroke;
+69         run;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+70         title 'Correlation-Age and Diastolic BP';
+71         proc corr data=test nomiss spearman;
+72          var age dbp;
+73         run;
+NOTE: PROCEDURE CORR used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+74         proc summary data=test;
+75           var hipfract cancer colon cvd stroke;
+76           class seqn;
+77           output out=work.summary1 (drop=_type_freq_)
+78           sum= hipfracttot cancertot colontot cvdtot stroketot;
+79         run;
+NOTE: The data set WORK.SUMMARY1 has 31 observations and 8 variables.
+NOTE: PROCEDURE SUMMARY used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+80         proc sort data=work.summary1 out=total;by seqn;run;
+NOTE: There were 31 observations read from the data set WORK.SUMMARY1.
+NOTE: The data set WORK.TOTAL has 31 observations and 8 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+81         proc sort data=test; by seqn;run;
+NOTE: There were 30 observations read from the data set WORK.TEST.
+NOTE: The data set WORK.TEST has 30 observations and 23 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+82         proc sql;
+83         	create table tot_summary as
+84         	 select *
+85         		from summary1  a inner join test b
+86         	on a.seqn =b.seqn;
+WARNING: Variable seqn already exists on file WORK.TOT_SUMMARY.
+NOTE: Table WORK.TOT_SUMMARY created, with 30 rows and 30 columns.
+87         quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+88         proc tabulate data= tot_summary;
+89         title 'Table';
+90             class sex;
+91         	var hipfracttot cancertot colontot cvdtot stroketot;
+92         	table sex * (N Mean Max) ,
+93                     hipfracttot cancertot colontot cvdtot stroketot;
+94         run;
+NOTE: PROCEDURE TABULATE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+95         proc format;
+96         value race
+97         1=	"Non-Hispanic white"
+98         2=	"Non-Hispanic black"
+99         3=	"Mexican-American"
+100        4=	"Other"
+101        ;
+102        value gender
+103        1=	"Male"
+104        2=	"Female"
+105        ;
+106        value health
+107        1=	"Excellent"
+108        2=	"Very good"
+109        3=	"Good"
+110        4=	"Fair"
+111        5=	"Poor"
+112        8=	"Blank but applicable"
+113        9=	"Dont know"
+114        ;
+115
+116        value smoke
+117        1=	"Current"
+118        2=	"Former"
+119        3=	"Never"
+120        ;
+121        run;
+NOTE: Format RACE has been output.
+NOTE: Format GENDER has been output.
+NOTE: Format HEALTH has been output.
+NOTE: Format SMOKE has been output.
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+122        data summary_rep;
+123        set tot_summary;
+124         format sex gender. smoking smoke. health health. dmarethn race.;
+125         run;
+
+NOTE: There were 30 observations read from the data set WORK.TOT_SUMMARY.
+NOTE: The data set WORK.SUMMARY_REP has 30 observations and 30 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+126
+127        proc report data= summary_rep;
+128        	title 'Data Report';
+129        	column sex health smoking hipfracttot cancertot colontot cvdtot stroketot;
+130        	define sex/group;
+131        	define health/group;
+132        	define smoking/group;
+133        	define hipfracttot/analysis sum width=5;
+134        	define cancertot/analysis sum width=5;
+135        	define colontot/analysis sum width=5;
+136        	define stroketot/analysis sum width=5;
+137
+138        run;
+
+NOTE: There were 30 observations read from the data set WORK.SUMMARY_REP.
+NOTE: PROCEDURE REPORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+139
